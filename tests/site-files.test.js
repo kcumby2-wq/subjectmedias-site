@@ -126,7 +126,7 @@ test("packages: the SportsClippers page's five, at its prices, on computers, pho
   const from = [...html.matchAll(/From \$(\d+)\./g)].map((m) => m[1]);
   assert.deepEqual(from, ["50", "50", "50", "50"]);
   // The old packages and their prices are gone.
-  assert.doesNotMatch(html, /\$49|\$99\.99|\$139|[Ee]lite|Most booked|data-package=/);
+  assert.doesNotMatch(html, /\$49(?!9)|\$99\.99|\$139|[Ee]lite|Most booked|data-package=/);
 });
 
 test("packages: every booking link opens the SportsClippers page in a new tab and counts as a Buy tap", () => {
@@ -151,13 +151,13 @@ test("the request form: teams, events, the transcript and not-sure, never a pack
   const html = read("index.html"), js = read("js/site.js");
   const sel = /<select class="select" name="package">([\s\S]*?)<\/select>/.exec(html)[1];
   assert.deepEqual([...sel.matchAll(/<option value="([a-z]+)">/g)].map((m) => m[1]), ["unsure", "transcript", "team", "event"]);
-  // The transcript is still paid on Stripe: its Buy button and the form's
-  // payment link are the same checkout, and it's the only one.
-  const btn = /href="(https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+)" data-buy="transcript"/.exec(html);
-  const pay = /transcript: \["[^"]+", "(https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+)"\]/.exec(js);
-  assert.ok(btn && pay);
-  assert.equal(btn[1], pay[1]);
-  assert.equal([...(html + js).matchAll(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+/g)].filter((m) => m[0] !== btn[1]).length, 0, "no other Stripe link");
+  // The transcript is $499.99 everywhere on the page, the same as on Subject
+  // Report. Its button opens this form, and no Stripe link is offered until
+  // there's one that charges that price.
+  assert.equal([...html.matchAll(/249\.99/g)].length, 0, "the old transcript price is gone");
+  assert.equal([...html.matchAll(/499\.99/g)].length, 3);
+  assert.match(html, /href="#book" data-kind="athlete" data-pick="transcript"/);
+  assert.doesNotMatch(html + js, /https:\/\/buy\.stripe\.com\/(?!<)/, "no Stripe link");
   assert.doesNotMatch(js, /pay_now|PRICES|smOffer|offer:/);
 });
 
@@ -191,4 +191,13 @@ test("browser protections: on the site's own paths, never on the app's pages it 
   // /m/:path* and /api/creators/public/:path* match with no segment too.
   for (const p of ["/m", "/m/", "/m/lima-2027", "/m/lima-2027/clips", "/c/kyron", "/api/creators/public", "/api/creators/public/", "/api/creators/public/kyron"]) assert.ok(!covers(p), p);
   for (const r of JSON.parse(read("vercel.json")).rewrites.filter((x) => /^https:/.test(x.destination) && x.source !== "/api/sm/site/count")) assert.ok(!covers(r.source.replace(/:[a-z]+\*?/g, "x")), `the app's page ${r.source} keeps its own headers`);
+});
+
+test("the pages only claim what a crew has on file when a family asks", () => {
+  const home = read("index.html"), fellow = read("fellowship.html");
+  assert.doesNotMatch(home, /screened|Everyone we put on a crew has/i);
+  assert.match(home, /Know who's filming\./);
+  // What a creator needs before they can work stays on the fellowship page.
+  assert.match(fellow, /Your contract, a background check and minor-safety training\. Each has to be less than a year old/);
+  assert.doesNotMatch(fellow, /(a|every|next to a) screened lead/i);
 });

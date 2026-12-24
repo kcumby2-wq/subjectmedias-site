@@ -52,10 +52,11 @@
   if (!form) return;
   var msg = $("[data-msg]", form);
   var EMAIL = "hello@subjectmedias.com";
-  // The transcript is still paid here, on Stripe.
-  var PAY = {
-    transcript: ["Pay for the transcript", "https://buy.stripe.com/dRmcN61E7gyC98Aa8pebu02"],
-  };
+  // Packages with a Stripe link to pay right after the request. Empty for now:
+  // the transcript is $499.99, and the old link still charges $249.99. When the
+  // $499.99 link exists, add  transcript: ["Pay for the transcript", "<link>"]
+  // here and point the Request button in index.html at the same link.
+  var PAY = {};
 
   // Today in the visitor's own time zone is the earliest date.
   var d = new Date();
@@ -74,7 +75,7 @@
       var k = a.getAttribute("data-kind");
       var r = $("input[name=kind][value=" + k + "]", form);
       if (r) { r.checked = true; syncKind(); }
-      form.package.value = k === "team" ? "team" : k === "event" ? "event" : form.package.value;
+      form.package.value = a.getAttribute("data-pick") || (k === "team" ? "team" : k === "event" ? "event" : form.package.value);
     });
   });
 
@@ -144,7 +145,7 @@
     var pay = PAY[b.package];
     slot.innerHTML =
       '<div class="done" tabindex="-1"><h3>Got it.</h3>' +
-      "<p>We'll reach out within 24 hours to lock your creator" + (b.contact_phone ? " by text or call" : " by email") + ". Keep an eye out for a message from " + EMAIL + ".</p>" +
+      "<p>We'll reach out within 24 hours " + (b.package === "transcript" ? "about the transcript" : "to lock your creator") + (b.contact_phone ? " by text or call" : " by email") + ". Keep an eye out for a message from " + EMAIL + ".</p>" +
       (pay ? '<p>Want it locked in now? Pay for the transcript and we\'ll match it to this request.</p><div class="btns"><a class="pill pill-green" href="' + payLink(pay[1], id, b.contact_email).replace(/"/g, "&quot;") + '">' + pay[0] + "</a></div>" : "") +
       "</div>";
     var done = $(".done", slot);
