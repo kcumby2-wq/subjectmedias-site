@@ -25,7 +25,7 @@ function fromPaymentLink(s) {
 }
 
 const BY_NAME = [[/elite/i, "elite"], [/transcript/i, "transcript"], [/video/i, "video"], [/photo/i, "photo"], [/team/i, "team"], [/event/i, "event"]];
-const BY_CENTS = { 4999: "photo", 9999: "video", 13999: "elite", 24999: "transcript" };
+const BY_CENTS = { 4999: "photo", 9999: "video", 13999: "elite", 24999: "transcript", 49999: "transcript" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The booking form's sports (the TOJ app keeps the same list).
 const SPORTS = ["7v7 Football", "Football", "Girls Flag Football", "Basketball", "Volleyball", "Soccer", "Lacrosse", "Track & Field", "Baseball", "Softball", "Wrestling"];
