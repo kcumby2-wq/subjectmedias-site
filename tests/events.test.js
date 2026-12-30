@@ -8,6 +8,29 @@ const context = { window: {} };
 vm.runInNewContext(read("pylon-2027.js"), context);
 const stops = context.window.PYLON_STOPS;
 
+test("Both event headers have a still image and defer video loading until motion is allowed", () => {
+  for (const file of ["events.html", "chicago/index.html"]) {
+    const page = read(file);
+    const video = page.match(/<video\b[^>]*>/)?.[0] || "";
+    assert.match(page, /src="\/js\/event-viewfinder\.js"/);
+    assert.match(video, /poster="\/media\/v2\/hero-poster\.jpg"/);
+    assert.match(video, /data-file="\/media\/v2\/hero-loop\.mp4"/);
+    assert.doesNotMatch(video, /\ssrc=/);
+  }
+});
+
+test("Chicago's two email links request the selected game day", () => {
+  const chicago = read("chicago/index.html");
+  for (const day of [2, 3]) {
+    const href = chicago.match(new RegExp('id="day' + day + '"[^>]*href="([^"]+)"'))[1];
+    const email = new URL(href.replaceAll("&amp;", "&"));
+    assert.equal(email.protocol, "mailto:");
+    assert.equal(email.pathname, "hello@subjectmedias.com");
+    assert.ok(email.searchParams.get("subject").includes("Jan " + day + ", 2027"));
+    assert.ok(email.searchParams.get("body").includes("Game date: January " + day + ", 2027"));
+  }
+});
+
 test("The homepage and Chicago both link to the canonical Events route", () => {
   assert.ok(JSON.parse(read("vercel.json")).rewrites.some(r => r.source === "/events" && r.destination === "/events.html"));
   assert.match(read("index.html"), /href="\/events">Events/);
