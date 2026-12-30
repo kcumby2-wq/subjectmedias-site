@@ -28,13 +28,26 @@ const regionURL=r=>'#film/'+r;
 const back='<a class="back" href="#events">← All events</a>';
 const title=t=>document.title=t+' | Subject Media';
 const setOptions=(el,items)=>items.forEach(([v,label])=>el.add(new Option(label,v)));
+function venueInfo(e){
+  if(!e.venue)return 'Check with Pylon for the venue.';
+  if(!e.address)return e.venue;
+  const query=encodeURIComponent(e.venue+', '+e.address);
+  return `${e.venue}<br><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=${query}" target="_blank" rel="noopener noreferrer">${e.address} ↗</a>`;
+}
+function matchesSearch(e,query){
+  if(!query)return true;
+  const code=query.toUpperCase();
+  if(Object.hasOwn(states,code))return code===e.state;
+  return [e.name,e.city,e.state,states[e.state],e.region,e.venue,e.label,place(e),e.address]
+    .join(' ').toLowerCase().includes(query);
+}
 setOptions($('area'),areas.map(r=>[r,r]));
 setOptions($('month'),[1,2,3,4,5].map(m=>[String(m),monthName[m]]));
 let currentTour='',lastAnchor=null;
 function filter(){
   const query=$('search').value.toLowerCase().trim(), area=$('area').value, m=$('month').value;
   $('recruit').href=area?regionURL(area):'#film';
-  const found=stops.filter(e=>(!currentTour||e.tour===currentTour)&&(!area||area===e.region)&&(!m||Number(m)===Number(e.start.slice(5,7)))&&[e.name,e.city,e.state,states[e.state],e.region,e.venue,e.label,place(e)].join(' ').toLowerCase().includes(query));
+  const found=stops.filter(e=>(!currentTour||e.tour===currentTour)&&(!area||area===e.region)&&(!m||Number(m)===Number(e.start.slice(5,7)))&&matchesSearch(e,query));
   for(const tab of document.querySelectorAll('[data-tour]'))tab.setAttribute('aria-pressed',String(tab.dataset.tour===currentTour));
   $('count').textContent=found.length+' of '+stops.length+' stops';
   $('reset').hidden=!(currentTour||area||m||query);
@@ -71,9 +84,9 @@ function eventPage(e){
     const body=`Hello Subject Media,\nCould you check photo or video availability for ${place(e)} on ${day(d)}, 2027?\nTeam:\nKickoff (local time):\nField:\nTeam or individual coverage:\nPhoto, video or both:\nPlease omit player names and documents.`;
     return `<a class="daylink" href="${mail(subject,body)}">${day(d)} <span>Ask by email →</span></a>`;
   }).join('');
-  $('stop').innerHTML=back+`<div class="hero"><div class="field" aria-hidden="true"></div><div class="heroCopy"><p class="kicker"><i></i> ${e.tour} · ${range(e)}, 2027</p><h1>${e.name}</h1><p>${place(e)} · ${e.region}${e.venue?'<br>'+e.venue:'<br>Check with Pylon for the venue.'}</p></div></div>
+  $('stop').innerHTML=back+`<div class="hero"><div class="field" aria-hidden="true"></div><div class="heroCopy"><p class="kicker"><i></i> ${e.tour} · ${range(e)}, 2027</p><h1>${e.name}</h1><p>${place(e)} · ${e.region}<br>${venueInfo(e)}</p></div></div>
   <div class="two"><div class="panel"><p class="kicker">${open?'Crew pending':'Event ended'}</p><h2>${open?'Ask about coverage':'Requests closed'}</h2>${note}
-  ${open?'<p>We’re recruiting local filmers. Choose your game day to draft a photo or video inquiry. Sending a request does not reserve a crew.</p>'+requests+'<p class="tiny">Adults only. A parent or guardian must request individual coverage for a minor. Leave out player names and documents. We’ll check permissions, pricing and availability before booking.</p>':'<p>For help with existing coverage, include the game date in your email.</p>'}
+  ${open?'<p>Choose a day to ask about photos, video or both for your team or an individual. Your email is a free inquiry. It doesn’t reserve a crew or give permission to film.</p>'+requests+'<p class="tiny">Adults only. A parent or guardian must request individual coverage for a minor. Leave out player names, footage and documents. We’ll check permissions, pricing and availability before booking.</p>':'<p>For help with existing coverage, include the game date in your email.</p>'}
   <a href="mailto:${contact}">${contact}</a></div>
   <div class="panel"><p class="kicker">For filmers &nbsp; / &nbsp; ${e.region}</p><h2>Film in ${['Canada','Mexico','Japan'].includes(e.region)?'':'the '}${e.region}</h2><p>Review the regional schedule, flag travel conflicts and tell us which dates you can cover.</p>
   <a class="pill" href="${regionURL(e.region)}${open?'/'+e.id:''}">${open?'Start with this event':'View regional dates'} →</a>
@@ -147,6 +160,7 @@ function render(){
   ['intro','stop','schedule','film'].forEach(id=>$(id).hidden=id!==section);
   $('tourNav').setAttribute('aria-current',section==='film'?'false':'page');
   $('filmNav').setAttribute('aria-current',section==='film'?'page':'false');
+  if(e && chicago(e)){location.replace('/chicago');return;}
   if(section==='film')film(key,focus);
   else if(e)eventPage(e);
   else {title('Pylon 2027 events');filter();}
@@ -158,6 +172,36 @@ function render(){
   }else if(location.hash)$('content').focus({preventScroll:true});
 }
 window.addEventListener('hashchange',render);
-window.addEventListener('pageshow',ev=>{if(ev.persisted&&!$('schedule').hidden)filter()});
+// Keep a tab left open overnight current without discarding a filmer's draft.
+const currentDates=()=>new Map(stops.map(e=>[e.tz,today(e)]));
+let dateKey=currentDates();
+function refreshDates(){
+  const key=currentDates();
+  const changed=e=>key.get(e.tz)!==dateKey.get(e.tz);
+  if(stops.some(changed)){
+    const affected=stops.filter(e=>changed(e)&&dateKey.get(e.tz)>=e.start&&dateKey.get(e.tz)<=e.end);
+    dateKey=key;
+    if(!$('schedule').hidden)filter();
+    else if(!$('stop').hidden){
+      const stop=stops.find(s=>s.id===location.hash.split('/')[1]);
+      if(stop)eventPage(stop);
+    }else if($('interest')){
+      const region=location.hash.split('/')[1];
+      if(!affected.some(e=>e.region===region))return;
+      const selected=new Set([...document.querySelectorAll('#interest input[name="event"]:checked')].map(b=>b.value));
+      const values=['applicant','base','role','portfolio','availability'].map(id=>[id,$(id).value]);
+      film(region);
+      if(!$('interest'))return;
+      for(const [id,value] of values)$(id).value=value;
+      for(const box of document.querySelectorAll('#interest input[name="event"]'))box.checked=selected.has(box.value);
+      $('interest').dispatchEvent(new Event('input'));
+      $('picked').textContent+=' · Check dates again before sending.';
+    }
+  }
+}
 render();
+refreshDates();
+window.addEventListener('pageshow',refreshDates);
+window.addEventListener('focus',refreshDates);
+setInterval(refreshDates,30000);
 })();

@@ -16,6 +16,10 @@
   },
   "rewrites": [
     {
+      "source": "/events",
+      "destination": "/events.html"
+    },
+    {
       "source": "/fellowship",
       "destination": "/fellowship.html"
     },
