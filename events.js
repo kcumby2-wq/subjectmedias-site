@@ -55,7 +55,7 @@ function filter(){
   $('next').hidden=!next;
   if(next){
     $('next').href=dest(next);
-    $('next').innerHTML=`<span><span class="kicker">${today(next)>=next.start?'On now':'Up next'} • ${next.tour}</span><strong>${next.name}</strong><small>${range(next)} · ${next.state}</small></span>${arrow}`;
+    $('next').textContent=next.name+' · '+range(next)+' →';
   }
   let markup='',prev='';
   for(const e of [...found.filter(active),...found.filter(s=>!active(s))]){
@@ -84,9 +84,9 @@ function eventPage(e){
     const body=`Hello Subject Media,\nCould you check photo or video availability for ${place(e)} on ${day(d)}, 2027?\nTeam:\nKickoff (local time):\nField:\nTeam or individual coverage:\nPhoto, video or both:\nPlease omit player names and documents.`;
     return `<a class="daylink" href="${mail(subject,body)}">${day(d)} <span>Ask by email →</span></a>`;
   }).join('');
-  $('stop').innerHTML=back+`<div class="hero"><div class="field" aria-hidden="true"></div><div class="heroCopy"><p class="kicker"><i></i> ${e.tour} · ${range(e)}, 2027</p><h1>${e.name}</h1><p>${place(e)} · ${e.region}<br>${venueInfo(e)}</p></div></div>
-  <div class="two"><div class="panel"><p class="kicker">${open?'Crew pending':'Event ended'}</p><h2>${open?'Ask about coverage':'Requests closed'}</h2>${note}
-  ${open?'<p>Choose a day to ask about photos, video or both for your team or an individual. Your email is a free inquiry. It doesn’t reserve a crew or give permission to film.</p>'+requests+'<p class="tiny">Adults only. A parent or guardian must request individual coverage for a minor. Leave out player names, footage and documents. We’ll check permissions, pricing and availability before booking.</p>':'<p>For help with existing coverage, include the game date in your email.</p>'}
+  $('location').innerHTML=`<a class="go-back" href="#events">← All events</a><p class="hero-kicker">Pylon ${e.tour} · ${range(e)}, 2027</p><h1 class="hero-title ${e.name.length>10?"compact":""}">${e.name}</h1><p class="hero-offer">${e.venue?venueInfo(e):place(e)+'<br>Check with Pylon for the venue.'}</p>`;
+  $('stop').innerHTML=`<div class="two"><div class="panel"><p class="kicker">${open?'Free inquiry · Adults only':'Event ended'}</p><h2>${open?'Check availability':'Requests closed'}</h2>${note}
+  ${open?'<p>Choose a game day to draft an email. Include your team, kickoff time and field. We’ll confirm availability and pricing.</p>'+requests+'<p class="tiny">A parent or guardian must request individual coverage for a minor. Leave out player names, footage and documents. An inquiry doesn’t reserve a crew or authorize filming.</p>':'<p>For help with existing coverage, include the game date in your email.</p>'}
   <a href="mailto:${contact}">${contact}</a></div>
   <div class="panel"><p class="kicker">For filmers &nbsp; / &nbsp; ${e.region}</p><h2>Film in ${['Canada','Mexico','Japan'].includes(e.region)?'':'the '}${e.region}</h2><p>Review the regional schedule, flag travel conflicts and tell us which dates you can cover.</p>
   <a class="pill" href="${regionURL(e.region)}${open?'/'+e.id:''}">${open?'Start with this event':'View regional dates'} →</a>
@@ -156,14 +156,32 @@ function render(){
   const [mode,key,focus]=location.hash.slice(1).split('/');
   if(mode==='content'&&$('intro').hidden)return;
   const e=mode==='stop'&&stops.find(s=>s.id===key);
+  if(e && chicago(e)){location.replace('/chicago');return;}
   const section=mode==='film'?'film':e?'stop':'schedule';
   ['intro','stop','schedule','film'].forEach(id=>$(id).hidden=id!==section);
   $('tourNav').setAttribute('aria-current',section==='film'?'false':'page');
   $('filmNav').setAttribute('aria-current',section==='film'?'page':'false');
-  if(e && chicago(e)){location.replace('/chicago');return;}
+  document.body.dataset.view=section;
+  $('banner').hidden=section==='film';
+  $('opening').hidden=section!=='schedule';
+  $('location').hidden=section!=='stop';
+  $('coverage').href=section==='stop'?'#stop':'#schedule';
+  document.querySelector('.skip').href=section==='schedule'?'#schedule':'#content';
+  $('coverage').textContent=section==='stop'?'Ask about coverage':'Book coverage';
+  $('coverage').onclick=ev=>{
+    ev.preventDefault();
+    if(section==='film'){location.hash='schedule';return;}
+    $(section).scrollIntoView({block:'start'});
+    if(section==='schedule')$('search').focus({preventScroll:true});
+  };
   if(section==='film')film(key,focus);
   else if(e)eventPage(e);
   else {title('Pylon 2027 events');filter();}
+  if(mode==='schedule'){
+    $('schedule').scrollIntoView();
+    $('search').focus({preventScroll:true});
+    return;
+  }
   window.scrollTo(0,0);
   if(section==='schedule'&&lastAnchor){
     const link=document.querySelector('[data-stop="'+lastAnchor+'"]');
