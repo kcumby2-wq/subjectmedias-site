@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pylon 2027 events | Subject Media</title>
+<meta name="theme-color" content="#080c09">
+<meta name="description" content="Browse the 2027 Pylon Legacy Tour and Speed Strike schedule. Ask about photo and video coverage or apply to film a region with Subject Media.">
+<link rel="icon" href="/media/v2/mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="events.css">
+<script defer src="pylon-2027.js"></script>
+<script defer src="events.js"></script>
+</head>
+<body>
+<a class="skip" href="#content" onclick="event.preventDefault();document.getElementById('content').focus()">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="/" aria-label="Subject Media home"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect x="3.5" y="3.5" width="41" height="41" rx="9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M18.5 14.5v19l15.5-9.5z" fill="currentColor"/></svg><span>Subject<br>Media</span></a>
+<nav aria-label="Main"><a href="#events" id="tourNav">Events</a><a href="/#packages" class="packages">Packages</a><a class="pill" id="filmNav" href="#film">Film a region <span aria-hidden="true">→</span></a></nav>
+</div></header>
+<main class="wrap" id="content" tabindex="-1">
+<div id="intro"><h1>Pylon 2027</h1><p>Loading the schedule…</p><noscript>Turn on JavaScript to filter events or email <a href="mailto:hello@subjectmedias.com">hello@subjectmedias.com</a> for availability.</noscript></div>
+<section id="schedule" hidden>
+<div class="hero">
+<div class="field" aria-hidden="true"></div>
+<div class="heroCopy"><p class="kicker"><i></i> 2027 season &nbsp; / &nbsp; Pylon 7v7</p>
+<h1>Find your <em>stop.</em></h1>
+<p>Choose your event to ask about game-day photos and video. We’ll confirm crew availability before you book.</p></div>
+<a id="next" class="next"></a>
+</div>
+<div class="filters">
+<div class="tabs" role="group" aria-label="Tour"><button data-tour="" aria-pressed="true">All events</button><button data-tour="Legacy Tour" aria-pressed="false">Legacy Tour</button><button data-tour="Speed Strike" aria-pressed="false">Speed Strike</button></div>
+<label class="search"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="search" type="search" aria-label="Search by city or state" placeholder="City or state"></label>
+<select aria-label="Region" id="area"><option value="">All regions</option></select>
+<select aria-label="Month" id="month"><option value="">All months</option></select>
+</div>
+<div class="meta"><span id="count" role="status"></span><button class="link" id="reset" hidden>Clear filters</button><a id="recruit" href="#film">Filming with us? <b>See dates →</b></a></div>
+<div id="list"></div>
+</section>
+<section id="stop" hidden></section>
+<section id="film" hidden></section>
+</main>
+<footer class="wrap"><b>SUBJECT MEDIA &nbsp; / &nbsp; 2027</b><span>Schedule checked Dec 30, 2026. Verify details with Pylon before travel.</span>
+<div><a href="https://pylonfootball.com/legacy-tour/">Legacy Tour</a> · <a href="https://pylonfootball.com/speed-strike/">Speed Strike</a> · <a href="https://pylonfootball.com/international/">International</a></div>
+<a href="mailto:hello@subjectmedias.com">hello@subjectmedias.com</a></footer>
+</body>
+</html>

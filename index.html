@@ -27,6 +27,25 @@
 <script defer src="/js/site.js"></script>
 <script defer src="/js/deck.js"></script>
 <script defer src="/js/count.js"></script>
+<style>
+.dk-open .dk-btns:has([data-opener]:not([hidden])) .pill{font-size:clamp(.75rem,3.55vw,.99rem); padding:.72em 1em;}
+.nav .tour-link { color:var(--green-hi); font-weight:750; }
+@media(max-width:1060px) {
+  .head { gap:clamp(10px,3vw,24px); }
+  .head .nav { display:flex; margin-left:auto; }
+  .head .nav a:not(.tour-link) { display:none; }
+  .head .tour-link { display:inline-flex; align-items:center; min-height:44px; }
+  .head .head-cta { margin-left:0; }
+}
+@media(max-width:485px) {
+  .head { padding-left:14px; padding-right:14px; }
+  .head .brand { gap:6px; }
+  .head .brand .wordmark { font-size:.75rem; }
+  .head .brand .mark { width:30px;height:30px; }
+  .head .head-cta { font-size:.86rem; padding:.65em .94em; }
+}
+@media(max-width:370px){ .head .brand .wordmark{display:none} }
+</style>
 </head>
 <body data-count="visit_home">
 <a class="skip" href="#book">Skip to booking</a>
@@ -42,6 +61,7 @@
     <a href="#how">How it works</a>
     <a href="#fellowship">Fellowship</a>
     <a href="#packages">Packages</a>
+    <a class="tour-link" href="/events.html">Events</a>
   </nav>
   <a class="pill pill-green head-cta" href="https://www.sportsclippers.com/creators/Kyron" target="_blank" rel="noopener" data-sc-book>Book coverage</a>
 </header>
@@ -65,7 +85,7 @@
         <p class="dk-kicker">Game-day photo and video</p>
         <h1 class="dk-title">Every play, on film.</h1>
         <p class="dk-line">Edited and delivered within 48 hours. <b>From $50.</b></p>
-        <div class="dk-btns"><a class="pill pill-green" href="https://www.sportsclippers.com/creators/Kyron" target="_blank" rel="noopener" data-sc-book>Book coverage</a></div>
+        <div class="dk-btns"><a class="pill pill-green" href="https://www.sportsclippers.com/creators/Kyron" target="_blank" rel="noopener" data-sc-book>Book coverage</a><a class="pill pill-line" data-opener hidden href="/chicago">Chicago · Jan 2–3</a></div>
         <p class="dk-hint" data-deck-hint>Swipe to see how it works</p>
       </div>
     </section>
@@ -217,6 +237,7 @@
     <div class="hero-cta">
       <a class="pill pill-green" href="https://www.sportsclippers.com/creators/Kyron" target="_blank" rel="noopener" data-sc-book>Book coverage</a>
       <a class="pill pill-line" href="#packages">See the packages</a>
+      <a class="pill pill-line" href="/chicago" data-opener hidden>Chicago · Jan 2–3 →</a>
     </div>
     <ul class="proof">
       <li><i class="tick" aria-hidden="true"></i>Delivered in 48 hours</li>
@@ -540,5 +561,17 @@
     </div>
   </div>
 </footer>
+<script>
+(function () {
+  function showOpener() {
+    document.querySelectorAll('[data-opener]').forEach(function (link) {
+      link.hidden = Date.now() >= Date.parse('2027-01-04T00:00:00-06:00');
+    });
+  }
+  showOpener();
+  window.addEventListener('pageshow', showOpener);
+  window.addEventListener('focus', showOpener);
+})();
+</script>
 </body>
 </html>
